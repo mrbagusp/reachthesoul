@@ -113,9 +113,16 @@ async function processBatch(batchSize = 15): Promise<{ sent: number; failed: num
           const body = renderTemplate(campaign.templateBody, vars);
           const subject = renderTemplate(campaign.subject || "", vars);
           const html = wrapInEmailTemplate(body, subject, { marketing: true, lang });
+          // Outreach otomatis dikirim dari subdomain yang sudah Verified di Resend
+          // (inbox.reachthesoul.org). Campaign manual tetap pakai default pengirim.
+          const isOutreach = campaign.source === "daily_outreach";
           const result = await sendEmail({
             to: r.email, subject, html,
-            headers: { "List-Unsubscribe": "<mailto:hello@reachthesoul.org?subject=unsubscribe>" },
+            ...(isOutreach ? {
+              from: "ReachTheSoul <hello@inbox.reachthesoul.org>",
+              replyTo: "hello@inbox.reachthesoul.org",
+            } : {}),
+            headers: { "List-Unsubscribe": "<mailto:hello@inbox.reachthesoul.org?subject=unsubscribe>" },
           });
           if (result.success) {
             await doc.ref.update({ status: "sent", sentAt: admin.firestore.FieldValue.serverTimestamp() });

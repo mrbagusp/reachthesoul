@@ -156,20 +156,23 @@ function pickBestEmail(emails: string[]): string {
 
 // ── Template email outreach (default) ───────────────────────────────────────
 // Disimpan di platform_config/outreach kalau mau diubah tanpa deploy.
-const DEFAULT_SUBJECT = "A simpler way to care for every soul who reaches {{church}}";
+const DEFAULT_SUBJECT = "A simpler way to care for everyone who reaches {{church}}";
 const DEFAULT_BODY = `Dear {{church}} team,
 
-Every week, messages come in from people asking for prayer, counseling, or a listening ear — across WhatsApp, Instagram, Facebook, your website, and email. When the volume grows, it is easy for some of them to slip through the cracks.
+Every week, people reach out for prayer or counsel across WhatsApp, Instagram, Facebook, your website, and email. As the messages grow, some quietly slip through the cracks — not because anyone stopped caring, but because there was no system holding it all together.
 
-ReachTheSoul brings all of those conversations into one simple inbox, so your team can respond to every person, follow their journey from the first prayer to lasting faith, and never lose track of anyone who reached out.
+ReachTheSoul brings every one of those conversations into one simple inbox, so your team can respond to each person and follow their journey from the first prayer to lasting faith.
 
-It is built by people who have spent years running prayer and follow-up ministry, not just software engineers — so it is shaped around how ministry actually works.
+Through a ministry of prayer and counseling like this, {{church}} can be a blessing to its city — and draw many people to come to Jesus Christ.
 
-If this sounds helpful for {{church}}, you can see how it works here:
-https://reachthesoul.org
+Start free now: https://reachthesoul.org
+
+If a short 2-minute video would help, just reply and I'll send it over.
 
 Grace and peace,
-The ReachTheSoul Team`;
+Bagus Prabangkara
+Founder, ReachTheSoul
+reachthesoul.org`;
 
 // ── Ambil konfigurasi runtime (merge dengan default) ────────────────────────
 async function loadConfig(db: admin.firestore.Firestore) {

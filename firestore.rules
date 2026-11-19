@@ -251,6 +251,33 @@ service cloud.firestore {
     match /campaign_recipients/{recipientId} {
       allow read, write: if isSignedIn();
     }
+
+    // ─── Auto Outreach ────────────────────────────────────────────
+    // Daftar kota & konfigurasi: hanya platform admin yang boleh kelola
+    // dari dashboard. Cloud Function (Admin SDK) bypass semua rules ini.
+    match /outreach_cities/{cityId} {
+      allow read:  if isSignedIn() && isPlatformAdmin();
+      allow write: if isSignedIn() && isPlatformAdmin();
+    }
+    match /platform_config/{docId} {
+      allow read:  if isSignedIn() && isPlatformAdmin();
+      allow write: if isSignedIn() && isPlatformAdmin();
+    }
+    // Riwayat run, prospek, & daftar email terkirim: hanya ditulis oleh
+    // Cloud Function (Admin SDK). Dari dashboard cukup baca.
+    match /outreach_runs/{docId} {
+      allow read:  if isSignedIn() && isPlatformAdmin();
+      allow write: if false;
+    }
+    match /outreach_prospects/{docId} {
+      allow read:  if isSignedIn() && isPlatformAdmin();
+      allow write: if false;
+    }
+    match /outreach_sent/{docId} {
+      allow read:  if isSignedIn() && isPlatformAdmin();
+      allow write: if false;
+    }
+
     // Any collection not explicitly matched is blocked.
   }
 }

@@ -155,7 +155,7 @@ const STYLES = `
     .how-step h3 { font-family: var(--font-display); font-size: 20px; margin-bottom: 8px; }
     .how-step p { font-size: 14px; color: rgba(255,255,255,0.5); line-height: 1.7; }
 
-    /* ── TESTIMONIAL / SCENARIO ── */
+    /* ── SCENARIO ── */
     .scenario { padding: 100px 0; background: var(--off-white); }
     .scenario-header { text-align: center; max-width: 640px; margin: 0 auto 60px; }
     .scenario-header h2 { font-family: var(--font-display); font-size: clamp(28px, 4vw, 42px); color: var(--navy); line-height: 1.2; margin-bottom: 16px; }
@@ -294,34 +294,6 @@ const STYLES = `
     .dash-lb.show { display: flex; }
     .dash-lb img { max-width: 96vw; max-height: 92vh; border-radius: 10px; border: 1px solid var(--navy-lighter); box-shadow: 0 30px 80px rgba(0,0,0,0.6); }
     .dash-lb-x { position: absolute; top: 20px; right: 26px; color: rgba(255,255,255,0.8); font-size: 30px; line-height: 1; cursor: pointer; background: none; border: none; }
-
-    /* ── TESTIMONIALS ── */
-    .tsm { padding: 100px 0; background: var(--off-white); }
-    .tsm-header { text-align: center; max-width: 720px; margin: 0 auto 44px; }
-    .tsm-header .badge { background: rgba(45,212,191,0.1); color: var(--teal-dark); border: 1px solid rgba(45,212,191,0.2); margin-bottom: 18px; }
-    .tsm-header h2 { font-family: var(--font-display); font-size: clamp(28px, 4vw, 42px); color: var(--navy); line-height: 1.2; margin-bottom: 14px; }
-    .tsm-header p { font-size: 16px; color: var(--gray-500); }
-    .tsm-vp { max-width: 1120px; margin: 0 auto; }
-    .tsm-track { display: flex; gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; padding: 4px 2px 10px; scrollbar-width: none; }
-    .tsm-track::-webkit-scrollbar { display: none; }
-    .tsm-card { scroll-snap-align: center; flex: 0 0 100%; max-width: 100%; background: var(--white); border: 1px solid var(--gray-200); border-radius: 16px; padding: 28px 26px; display: flex; flex-direction: column; gap: 16px; }
-    @media (min-width: 720px) { .tsm-card { flex-basis: calc(50% - 10px); max-width: calc(50% - 10px); } }
-    @media (min-width: 1040px) { .tsm-card { flex-basis: calc(33.333% - 14px); max-width: calc(33.333% - 14px); } }
-    .tsm-badge { align-self: flex-start; font-size: 11px; font-weight: 700; color: #B45309; background: rgba(245,158,11,0.1); border: 1px dashed rgba(245,158,11,0.4); border-radius: 8px; padding: 4px 10px; }
-    .tsm-quoteicon { font-family: var(--font-display); font-size: 40px; line-height: 0.5; color: var(--teal); height: 20px; }
-    .tsm-quote { font-size: 15px; line-height: 1.65; color: var(--gray-600); font-style: italic; margin: 0; flex: 1; }
-    .tsm-person { display: flex; align-items: center; gap: 12px; border-top: 1px solid var(--gray-200); padding-top: 16px; }
-    .tsm-avatar { width: 44px; height: 44px; border-radius: 50%; background: var(--gray-100); border: 1px solid rgba(45,212,191,0.2); display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: var(--teal-dark); font-weight: 800; font-size: 15px; }
-    .tsm-name { font-size: 14px; font-weight: 700; color: var(--navy); line-height: 1.2; }
-    .tsm-role { font-size: 12px; color: var(--gray-500); line-height: 1.3; margin-top: 2px; }
-    .tsm-region { display: inline-block; margin-top: 6px; font-size: 10.5px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--teal-dark); background: rgba(45,212,191,0.08); border: 1px solid rgba(45,212,191,0.2); border-radius: 20px; padding: 2px 10px; }
-    .tsm-ctrls { display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 26px; }
-    .tsm-btn { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--gray-300); background: var(--white); color: var(--gray-600); font-size: 19px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.15s; }
-    .tsm-btn:hover { border-color: var(--teal); color: var(--teal-dark); }
-    .tsm-dots { display: flex; gap: 7px; }
-    .tsm-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gray-300); border: none; cursor: pointer; padding: 0; transition: all 0.2s; }
-    .tsm-dot.on { background: var(--teal); width: 24px; border-radius: 5px; }
-    .tsm-note { max-width: 720px; margin: 30px auto 0; text-align: center; font-size: 11px; color: var(--gray-400); line-height: 1.5; }
 
     /* ── ANIMATIONS ── */
     .fade-up { opacity: 0; transform: translateY(30px); transition: all 0.6s ease-out; }
@@ -717,56 +689,6 @@ const BODY = `
   </div>
 </section>
 
-<!-- TESTIMONIALS -->
-<section class="tsm" id="testimonials">
-  <div class="container">
-    <div class="tsm-header">
-      <div class="badge">🌍 For Churches &amp; Ministries Everywhere</div>
-      <h2>The church has a mission beyond its walls</h2>
-      <p>From Asia to Africa, Europe to the Americas — people everywhere need someone to listen, encourage, and pray with them. ReachTheSoul helps churches make those connections possible through one unified platform.</p>
-    </div>
-    <div class="tsm-vp">
-      <div class="tsm-track" id="tsmTrack">
-
-        <div class="tsm-card">
-          <span class="tsm-badge">Your church’s story here</span>
-          <div class="tsm-quoteicon">“</div>
-          <p class="tsm-quote">Share how ReachTheSoul helped your church listen, respond, and care for the people who reach out. This space is reserved for a real testimony from your ministry.</p>
-          <div class="tsm-person"><div class="tsm-avatar">?</div><div><div class="tsm-name">Pastor / Ministry Name</div><div class="tsm-role">Church / Ministry · Ministry focus</div><span class="tsm-region">Region</span></div></div>
-        </div>
-
-        <div class="tsm-card">
-          <span class="tsm-badge">Your church’s story here</span>
-          <div class="tsm-quoteicon">“</div>
-          <p class="tsm-quote">Tell us about the people you were able to reach and follow up with. Real stories from churches will appear here once they are shared with permission.</p>
-          <div class="tsm-person"><div class="tsm-avatar">?</div><div><div class="tsm-name">Pastor / Ministry Name</div><div class="tsm-role">Church / Ministry · Ministry focus</div><span class="tsm-region">Region</span></div></div>
-        </div>
-
-        <div class="tsm-card">
-          <span class="tsm-badge">Your church’s story here</span>
-          <div class="tsm-quoteicon">“</div>
-          <p class="tsm-quote">Describe how bringing every conversation into one place changed the way your team cares for your community. Your verified testimony can be featured here.</p>
-          <div class="tsm-person"><div class="tsm-avatar">?</div><div><div class="tsm-name">Pastor / Ministry Name</div><div class="tsm-role">Church / Ministry · Ministry focus</div><span class="tsm-region">Region</span></div></div>
-        </div>
-
-        <div class="tsm-card">
-          <span class="tsm-badge">Your church’s story here</span>
-          <div class="tsm-quoteicon">“</div>
-          <p class="tsm-quote">Is your ministry using ReachTheSoul? We would love to share your story here. Reach out to us to be featured, with your permission.</p>
-          <div class="tsm-person"><div class="tsm-avatar">?</div><div><div class="tsm-name">Pastor / Ministry Name</div><div class="tsm-role">Church / Ministry · Ministry focus</div><span class="tsm-region">Region</span></div></div>
-        </div>
-
-      </div>
-      <div class="tsm-ctrls">
-        <button class="tsm-btn" id="tsmPrev" aria-label="Previous">‹</button>
-        <div class="tsm-dots" id="tsmDots"></div>
-        <button class="tsm-btn" id="tsmNext" aria-label="Next">›</button>
-      </div>
-      <p class="tsm-note">Testimonials shown are placeholders. Real stories will be featured here with each church’s written permission.</p>
-    </div>
-  </div>
-</section>
-
 <!-- CTA -->
 <section class="cta">
   <div class="container">
@@ -893,7 +815,7 @@ window.addEventListener('scroll', () => {
   nav.classList.toggle('scrolled', window.scrollY > 50);
 });
 
-// ── Dashboard + Testimonial sliders ──
+// ── Dashboard slider ──
 function rtsSlider(trackId, dotsId, prevId, nextId){
   var track = document.getElementById(trackId); if(!track) return;
   var dotsWrap = document.getElementById(dotsId);
@@ -918,7 +840,6 @@ function rtsSlider(trackId, dotsId, prevId, nextId){
   if(n) n.addEventListener('click', function(){ go(Math.min(slides.length-1, cur()+1)); });
 }
 rtsSlider('dashTrack','dashDots','dashPrev','dashNext');
-rtsSlider('tsmTrack','tsmDots','tsmPrev','tsmNext');
 
 // ── Dashboard lightbox (zoom) ──
 (function(){
