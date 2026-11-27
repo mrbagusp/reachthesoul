@@ -26,6 +26,7 @@ import {
 import { sendEmail, wrapInEmailTemplate } from "./emailService";
 import { loadChannelConfig } from "./channel-secrets";
 import { matchTriggers, parseCrisisJson, alertsWithoutAi, CRISIS_THRESHOLD } from "./escalation";
+import { matchAutoReply, autoReplyAllowed } from "./auto-reply";
 import * as admin from "firebase-admin";
 
 // Re-export scheduled function so Firebase deploys it
@@ -51,7 +52,7 @@ export { checkSocialAccountTokenHealth } from "./token-health-check";
 export { syncWhatsappPricingScheduled, syncWhatsappPricingNow } from "./wa-pricing-sync";
 // Email channel: inbound (Resend webhook), setup callables
 export { webhookEmailInbound, listEmailInboxes, createEmailInbox, updateEmailInbox, sendEmailForwardingTest } from "./email-channel";
-export { getAiStatus, saveAiKey, removeAiKey, migrateAiKey, aiTest } from "./ai-platform";
+export { getAiStatus, saveAiKey, removeAiKey, migrateAiKey, aiTest, saveAutoReplyRules } from "./ai-platform";
 export { getChannelSettings, saveChannelSettings } from "./channel-secrets";
 
 // Set region to asia-southeast1 (Singapore) — closest to Indonesia
@@ -1118,6 +1119,42 @@ export const onRespondentMessage = onDocumentCreated(
         } catch (alertErr) { logger.error("[onRespondentMessage] Emergency alert error:", alertErr); }
 
         return;
+      }
+
+      // ── Keyword auto-reply (RTSChat "Manychat Plus") ──
+      // Reactive-only: reply to an inbound message with a template, then STOP.
+      // Runs BEFORE the AI so a matched keyword never spends an AI session.
+      {
+        const autoRules = Array.isArray(aiConfig.autoReplyRules) ? aiConfig.autoReplyRules : [];
+        if (autoRules.length > 0) {
+          const hit = matchAutoReply(message.content ?? "", autoRules);
+          if (hit && hit.response.trim()) {
+            const firedLog = (ticket.autoReplyFired ?? {}) as Record<string, number>;
+            if (autoReplyAllowed(hit.ruleId, firedLog)) {
+              // Send the template reply (onMessageCreated delivers it to the channel)
+              await db.collection(`tickets/${ticketId}/messages`).add({
+                senderId: "ai_assistant", senderName: "AI Assistant", senderRole: "ai",
+                content: hit.response.trim(), isInternal: false, aiGenerated: true,
+                autoReply: true, autoReplyRuleId: hit.ruleId,
+                createdAt: admin.firestore.FieldValue.serverTimestamp(),
+              });
+              // Record that this rule fired (dedup window) + a dashboard note
+              await db.doc(`tickets/${ticketId}`).update({
+                [`autoReplyFired.${hit.ruleId}`]: Date.now(),
+                handledBy: "auto_reply",
+                updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+              });
+              await db.collection(`tickets/${ticketId}/messages`).add({
+                senderId: "system", senderName: "System", senderRole: "system", isInternal: true,
+                content: `⚡ Auto-reply sent (${hit.label}: "${hit.keyword}"). AI was not used.`,
+                createdAt: admin.firestore.FieldValue.serverTimestamp(),
+              });
+              logger.info(`[onRespondentMessage] Auto-reply fired: ${hit.label} ("${hit.keyword}") ticket ${ticketId}`);
+              return; // STOP — do not call AI
+            }
+            // within dedup window: fall through to AI so the person still gets a response
+          }
+        }
       }
 
       // ── Call AI API ──

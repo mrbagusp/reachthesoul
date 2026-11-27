@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { Mail,
   LayoutDashboard, Users, Ticket, MessageSquare,
   BarChart2, Settings, Tag, Globe, CheckCircle2, ListOrdered,
-  ChevronDown, UserCog, LogOut, Plug, CircleUser, X, CalendarDays, Bot, PhoneCall, CreditCard, Shield, Tv2, Rocket,
+  ChevronDown, UserCog, LogOut, Plug, CircleUser, X, CalendarDays, Bot, PhoneCall, CreditCard, Shield, Tv2, Rocket, Zap,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { UserRole } from "@/types";
@@ -35,6 +35,7 @@ const navItems: NavItem[] = [
   { label: "Team",     href: "/dashboard/team",     icon: Users,        roles: ["agent", "supervisor", "admin"] },
   { label: "Reports",  href: "/dashboard/reports",  icon: BarChart2,    roles: ["supervisor", "admin"] },
   { label: "Billing",  href: "/dashboard/billing",  icon: CreditCard,   roles: ["admin"] },
+  { label: "Auto-Reply", href: "/dashboard/admin/auto-reply", icon: Zap, roles: ["supervisor", "admin"] },
   { label: "AI Settings", href: "/dashboard/admin/ai-settings", icon: Bot, roles: ["supervisor", "admin"] },
   {
     label: "Admin", href: "/dashboard/admin", icon: Settings, roles: ["admin"],
@@ -50,6 +51,7 @@ const navItems: NavItem[] = [
       { label: "WhatsApp Templates", href: "/dashboard/admin/whatsapp-templates", icon: MessageSquare },
       { label: "Chat Widget",  href: "/dashboard/admin/widget",          icon: MessageSquare },
       { label: "Email Inbox",  href: "/dashboard/admin/email",           icon: Mail },
+      { label: "Auto-Reply",   href: "/dashboard/admin/auto-reply",     icon: Zap },
       { label: "AI Settings",  href: "/dashboard/admin/ai-settings",    icon: Bot },
       { label: "Call Settings", href: "/dashboard/admin/call-settings", icon: PhoneCall },
     ],

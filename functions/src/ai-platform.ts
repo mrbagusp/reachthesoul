@@ -14,6 +14,7 @@ import * as admin from "firebase-admin";
 import { onCall, HttpsError } from "firebase-functions/v2/https";
 import { logger } from "firebase-functions/v2";
 import { sendEmail, wrapInEmailTemplate } from "./emailService";
+import { ruleCapForPlan, type AutoReplyRule } from "./auto-reply";
 
 const REGION = "asia-southeast1";
 
@@ -403,3 +404,43 @@ Respond with ONLY valid JSON (no markdown, no backticks):
 
 If the message is casual, informational, or does not indicate crisis, return:
 {"needsEscalation":false,"reason":null,"confidence":0,"label":null,"analysis":null}`;
+
+// ────────────────────────────────────────────────────────────────────────────
+// RTSChat — save keyword auto-reply rules (with plan cap enforcement)
+// ────────────────────────────────────────────────────────────────────────────
+export const saveAutoReplyRules = onCall({ region: REGION }, async (req) => {
+  const orgId = String(req.data?.orgId ?? "");
+  const { org } = await requireOrgRole(req.auth?.uid, orgId, ["admin", "supervisor"]);
+
+  const incoming = Array.isArray(req.data?.rules) ? req.data.rules : [];
+
+  // Sanitize + validate each rule
+  const rules: AutoReplyRule[] = incoming.map((r: any, i: number) => ({
+    id: String(r?.id ?? `rule_${Date.now()}_${i}`),
+    enabled: r?.enabled !== false,
+    label: String(r?.label ?? "").slice(0, 60),
+    keywords: (Array.isArray(r?.keywords) ? r.keywords : [])
+      .map((k: any) => String(k).trim().toLowerCase())
+      .filter((k: string) => k.length > 0)
+      .slice(0, 20),
+    match: ["contains", "exact", "starts_with"].includes(r?.match) ? r.match : "contains",
+    response: String(r?.response ?? "").slice(0, 1000),
+  })).filter((r: AutoReplyRule) => r.keywords.length > 0 && r.response.trim().length > 0);
+
+  // Plan cap: count only ENABLED rules
+  const cap = ruleCapForPlan(org?.plan);
+  const enabledCount = rules.filter((r) => r.enabled).length;
+  if (enabledCount > cap) {
+    throw new HttpsError(
+      "failed-precondition",
+      `Your plan allows ${cap} active auto-reply rules. You have ${enabledCount}. ` +
+      `Disable some, or upgrade to add more.`
+    );
+  }
+
+  await db().doc(`organizations/${orgId}`).update({
+    "aiConfig.autoReplyRules": rules,
+  });
+
+  return { ok: true, saved: rules.length, cap };
+});
