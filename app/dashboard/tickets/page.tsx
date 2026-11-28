@@ -19,6 +19,7 @@ import { useRespondents } from "@/hooks/use-firestore-respondents";
 import { useUsers, useLeadSources } from "@/hooks/use-firestore-config";
 import type { Ticket, TicketStatus } from "@/types";
 import { cn } from "@/lib/utils";
+import { FeatureGate } from "@/components/feature-gate/FeatureGate";
 
 const HOD_LABELS: Record<string, string> = {
   prayer_request:    "Prayer Request",
@@ -81,7 +82,7 @@ type SortDir = "asc" | "desc";
 
 const TICKETS_PER_PAGE = 25;
 
-export default function TicketsPage() {
+function TicketsPageInner() {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -711,5 +712,14 @@ export default function TicketsPage() {
         </>
       )}
     </div>
+  );
+}
+
+
+export default function TicketsPage() {
+  return (
+    <FeatureGate feature="crmAccess">
+      <TicketsPageInner />
+    </FeatureGate>
   );
 }

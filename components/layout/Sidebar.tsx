@@ -7,7 +7,10 @@ import { Mail,
   ChevronDown, UserCog, LogOut, Plug, CircleUser, X, CalendarDays, Bot, PhoneCall, CreditCard, Shield, Tv2, Rocket, Zap,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import type { UserRole } from "@/types";
+import type { UserRole, PlanTier } from "@/types";
+import { isFeatureAvailable } from "@/lib/plans";
+import type { FeatureKey } from "@/lib/plans";
+import { Lock } from "lucide-react";
 import { useState, useEffect } from "react";
 import { PresenceDot } from "@/components/presence/PresenceDot";
 import { usePresenceStore } from "@/store/presence-store";
@@ -17,26 +20,35 @@ import { useOrgStore } from "@/store/org-store";
 import { useAuthStore } from "@/store/auth-store";
 import { OrgSwitcher } from "@/components/layout/OrgSwitcher";
 
+type NavGroup = "chat" | "premium";
+
 interface NavItem {
   label: string;
   href: string;
   icon: React.ElementType;
   roles: UserRole[];
+  group?: NavGroup;          // which dashboard menu this belongs to (RTSChat / RTSPremium)
+  gate?: FeatureKey;         // if set, locked (padlock + /locked page) when plan lacks this feature
   children?: { label: string; href: string; icon: React.ElementType }[];
 }
 
 const navItems: NavItem[] = [
   { label: "How to Start", href: "/dashboard/start", icon: Rocket, roles: ["supervisor", "admin"] },
   { label: "Overview", href: "/dashboard", icon: LayoutDashboard, roles: ["agent", "supervisor", "admin"] },
-  { label: "Respondents", href: "/dashboard/respondents", icon: Users, roles: ["agent", "supervisor", "admin"] },
-  { label: "Tickets", href: "/dashboard/tickets", icon: Ticket, roles: ["agent", "supervisor", "admin"] },
-  { label: "Calls",        href: "/dashboard/calls",        icon: PhoneCall,     roles: ["agent", "supervisor", "admin"] },
-  { label: "Schedule",     href: "/dashboard/schedule",     icon: CalendarDays,  roles: ["agent", "supervisor", "admin"] },
-  { label: "Team",     href: "/dashboard/team",     icon: Users,        roles: ["agent", "supervisor", "admin"] },
-  { label: "Reports",  href: "/dashboard/reports",  icon: BarChart2,    roles: ["supervisor", "admin"] },
+  // ── RTSChat ──
+  { label: "Auto-Reply", href: "/dashboard/admin/auto-reply", icon: Zap, roles: ["supervisor", "admin"], group: "chat" },
+  { label: "Social Accounts", href: "/dashboard/admin/social-accounts", icon: Share2, roles: ["supervisor", "admin"], group: "chat" },
+  { label: "Chat Widget", href: "/dashboard/admin/widget", icon: MessageSquare, roles: ["supervisor", "admin"], group: "chat" },
+  { label: "AI Settings", href: "/dashboard/admin/ai-settings", icon: Bot, roles: ["supervisor", "admin"], group: "chat" },
+  // ── RTSPremium (CRM) ──
+  { label: "Respondents", href: "/dashboard/respondents", icon: Users, roles: ["agent", "supervisor", "admin"], group: "premium", gate: "crmAccess" },
+  { label: "Tickets", href: "/dashboard/tickets", icon: Ticket, roles: ["agent", "supervisor", "admin"], group: "premium", gate: "crmAccess" },
+  { label: "Calls",        href: "/dashboard/calls",        icon: PhoneCall,     roles: ["agent", "supervisor", "admin"], group: "premium", gate: "crmAccess" },
+  { label: "Schedule",     href: "/dashboard/schedule",     icon: CalendarDays,  roles: ["agent", "supervisor", "admin"], group: "premium", gate: "crmAccess" },
+  { label: "Team",     href: "/dashboard/team",     icon: Users,        roles: ["agent", "supervisor", "admin"], group: "premium", gate: "crmAccess" },
+  { label: "Reports",  href: "/dashboard/reports",  icon: BarChart2,    roles: ["supervisor", "admin"], group: "premium", gate: "crmAccess" },
+  // ── Shared ──
   { label: "Billing",  href: "/dashboard/billing",  icon: CreditCard,   roles: ["admin"] },
-  { label: "Auto-Reply", href: "/dashboard/admin/auto-reply", icon: Zap, roles: ["supervisor", "admin"] },
-  { label: "AI Settings", href: "/dashboard/admin/ai-settings", icon: Bot, roles: ["supervisor", "admin"] },
   {
     label: "Admin", href: "/dashboard/admin", icon: Settings, roles: ["admin"],
     children: [
@@ -83,6 +95,117 @@ export function Sidebar({ role, userName, onLogout, mobileOpen, onMobileClose }:
   useEffect(() => { if (isInAdmin) setAdminOpen(true); }, [isInAdmin]);
 
   const visibleItems = navItems.filter((item) => item.roles.includes(role));
+  const plan = (activeOrg?.plan ?? "free") as PlanTier;
+  const isPlatformAdminUser = isPlatformAdmin;
+
+  // Is a gated item locked for this plan? (platform admin always unlocked)
+  const isLocked = (item: NavItem) =>
+    !!item.gate && !isPlatformAdminUser && !isFeatureAvailable(plan, item.gate);
+
+  const isBilling = (i: NavItem) => i.href === "/dashboard/billing";
+  const ungrouped = visibleItems.filter((i) => !i.group && !i.children && !isBilling(i));
+  const chatItems = visibleItems.filter((i) => i.group === "chat");
+  const premiumItems = visibleItems.filter((i) => i.group === "premium");
+  const adminItem = visibleItems.find((i) => i.children);
+  const sharedItems = visibleItems.filter((i) => isBilling(i));
+
+  // Small uppercase section header between menu groups
+  const GroupHeader = ({ label }: { label: string }) => (
+    <p className="px-3 pt-4 pb-1 text-[10px] font-semibold uppercase tracking-wider text-sidebar-foreground/40">
+      {label}
+    </p>
+  );
+
+  // Render one nav item (handles: collapsible admin, locked/gated item, normal link + badges)
+  const renderItem = (item: NavItem) => {
+    const Icon = item.icon;
+    const isActive = item.href === "/dashboard" ? pathname === "/dashboard" : (pathname === item.href || pathname.startsWith(item.href + "/"));
+    const hasChildren = item.children && item.children.length > 0;
+
+    if (hasChildren) {
+      return (
+        <div key={item.href}>
+          <button
+            onClick={() => setAdminOpen((o) => !o)}
+            className={cn(
+              "w-full flex items-center justify-between gap-2.5 px-3 py-2 rounded-md text-sm transition-colors",
+              isActive
+                ? "bg-sidebar-accent text-white"
+                : "text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-white"
+            )}
+          >
+            <span className="flex items-center gap-2.5">
+              <Icon size={15} />
+              <span>{item.label}</span>
+            </span>
+            <ChevronDown size={13} className={cn("transition-transform", adminOpen && "rotate-180")} />
+          </button>
+          {adminOpen && (
+            <div className="mt-0.5 ml-4 flex flex-col gap-0.5">
+              {item.children!.map((child) => {
+                const CIcon = child.icon;
+                const childActive = pathname === child.href;
+                return (
+                  <Link
+                    key={child.href}
+                    href={child.href}
+                    className={cn(
+                      "flex items-center gap-2.5 px-3 py-1.5 rounded-md text-xs transition-colors",
+                      childActive
+                        ? "bg-sidebar-primary/20 text-white"
+                        : "text-sidebar-foreground/60 hover:bg-sidebar-accent hover:text-white"
+                    )}
+                  >
+                    <CIcon size={13} />
+                    <span>{child.label}</span>
+                  </Link>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    // Locked (gated) item — still clickable, routes to the page which shows the upgrade screen
+    const locked = isLocked(item);
+    const isTeam  = item.href === "/dashboard/team";
+    const isCalls = item.href === "/dashboard/calls";
+
+    return (
+      <Link
+        key={item.href}
+        href={item.href}
+        className={cn(
+          "flex items-center gap-2.5 px-3 py-2 rounded-md text-sm transition-colors",
+          isActive
+            ? "bg-sidebar-primary text-white"
+            : "text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-white",
+          locked && "opacity-60"
+        )}
+      >
+        <Icon size={15} />
+        <span className="flex-1">{item.label}</span>
+        {locked ? (
+          <Lock size={12} className="text-sidebar-foreground/40" />
+        ) : (
+          <>
+            {isTeam && onlineCount > 0 && (
+              <span className="flex items-center gap-1 text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                {onlineCount}
+              </span>
+            )}
+            {isCalls && missedCount > 0 && (
+              <span className="flex items-center justify-center min-w-[16px] h-4 px-1 rounded-full bg-red-500 text-[9px] font-bold text-white">
+                {missedCount}
+              </span>
+            )}
+          </>
+        )}
+      </Link>
+    );
+  };
 
   return (
     <>
@@ -132,85 +255,33 @@ export function Sidebar({ role, userName, onLogout, mobileOpen, onMobileClose }:
 
       {/* Nav */}
       <nav className="flex-1 px-3 py-4 flex flex-col gap-0.5 overflow-y-auto">
-        {visibleItems.map((item) => {
-          const Icon = item.icon;
-          const isActive = item.href === "/dashboard" ? pathname === "/dashboard" : (pathname === item.href || pathname.startsWith(item.href + "/"));
-          const hasChildren = item.children && item.children.length > 0;
+        {ungrouped.map((item) => renderItem(item))}
 
-          if (hasChildren) {
-            return (
-              <div key={item.href}>
-                <button
-                  onClick={() => setAdminOpen((o) => !o)}
-                  className={cn(
-                    "w-full flex items-center justify-between gap-2.5 px-3 py-2 rounded-md text-sm transition-colors",
-                    isActive
-                      ? "bg-sidebar-accent text-white"
-                      : "text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-white"
-                  )}
-                >
-                  <span className="flex items-center gap-2.5">
-                    <Icon size={15} />
-                    <span>{item.label}</span>
-                  </span>
-                  <ChevronDown size={13} className={cn("transition-transform", adminOpen && "rotate-180")} />
-                </button>
-                {adminOpen && (
-                  <div className="mt-0.5 ml-4 flex flex-col gap-0.5">
-                    {item.children!.map((child) => {
-                      const CIcon = child.icon;
-                      const childActive = pathname === child.href;
-                      return (
-                        <Link
-                          key={child.href}
-                          href={child.href}
-                          className={cn(
-                            "flex items-center gap-2.5 px-3 py-1.5 rounded-md text-xs transition-colors",
-                            childActive
-                              ? "bg-sidebar-primary/20 text-white"
-                              : "text-sidebar-foreground/60 hover:bg-sidebar-accent hover:text-white"
-                          )}
-                        >
-                          <CIcon size={13} />
-                          <span>{child.label}</span>
-                        </Link>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
-            );
-          }
+        {/* ── RTSChat group ── */}
+        {chatItems.length > 0 && (
+          <>
+            <GroupHeader label="RTSChat" />
+            {chatItems.map((item) => renderItem(item))}
+          </>
+        )}
 
-          const isTeam  = item.href === "/dashboard/team";
-          const isCalls = item.href === "/dashboard/calls";
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={cn(
-                "flex items-center gap-2.5 px-3 py-2 rounded-md text-sm transition-colors",
-                isActive
-                  ? "bg-sidebar-primary text-white"
-                  : "text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-white"
-              )}
-            >
-              <Icon size={15} />
-              <span className="flex-1">{item.label}</span>
-              {isTeam && onlineCount > 0 && (
-                <span className="flex items-center gap-1 text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                  {onlineCount}
-                </span>
-              )}
-              {isCalls && missedCount > 0 && (
-                <span className="flex items-center justify-center min-w-[16px] h-4 px-1 rounded-full bg-red-500 text-[9px] font-bold text-white">
-                  {missedCount}
-                </span>
-              )}
-            </Link>
-          );
-        })}
+        {/* ── RTSPremium group ── */}
+        {premiumItems.length > 0 && (
+          <>
+            <GroupHeader label="RTS Premium" />
+            {premiumItems.map((item) => renderItem(item))}
+          </>
+        )}
+
+        {/* ── Admin (collapsible) ── */}
+        {adminItem && renderItem(adminItem)}
+
+        {/* ── Shared (Billing) ── */}
+        {sharedItems.length > 0 && (
+          <div className="mt-2 pt-2 border-t border-sidebar-border/50 flex flex-col gap-0.5">
+            {sharedItems.map((item) => renderItem(item))}
+          </div>
+        )}
       </nav>
 
       {/* Platform Admin — only visible for platform admins */}

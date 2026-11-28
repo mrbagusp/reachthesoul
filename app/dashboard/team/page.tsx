@@ -10,6 +10,7 @@ import { useUsers } from "@/hooks/use-firestore-config";
 import { useTickets } from "@/hooks/use-firestore-tickets";
 import { cn } from "@/lib/utils";
 import type { OnlineStatus, ShiftName } from "@/types";
+import { FeatureGate } from "@/components/feature-gate/FeatureGate";
 
 const SHIFT_ICON: Record<ShiftName, React.ElementType> = {
   Morning:   Sun,
@@ -37,7 +38,7 @@ function timeAgo(iso: string): string {
   return `${Math.floor(diff / 86400)}d ago`;
 }
 
-export default function TeamPage() {
+function TeamPageInner() {
   const { currentUser, role } = useAuthStore();
   const { getAllPresence, getPresence, setStatus, initialized, init } = usePresenceStore();
   const { items: allUsers, loading: usersLoading } = useUsers();
@@ -340,5 +341,14 @@ export default function TeamPage() {
         </div>
       )}
     </div>
+  );
+}
+
+
+export default function TeamPage() {
+  return (
+    <FeatureGate feature="crmAccess">
+      <TeamPageInner />
+    </FeatureGate>
   );
 }

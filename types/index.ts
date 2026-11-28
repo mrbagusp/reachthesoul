@@ -1,5 +1,5 @@
 // ─── ORGANIZATION (TENANT) ─────────────────────────────────────────
-export type PlanTier = "free" | "starter" | "growth" | "enterprise";
+export type PlanTier = "free" | "rtschat_pro" | "rtschat_ministry" | "starter" | "growth" | "enterprise";
 
 export interface Organization {
   orgId: string;

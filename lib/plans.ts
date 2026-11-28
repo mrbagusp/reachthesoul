@@ -19,6 +19,7 @@ export interface PlanConfig {
   unlimitedWAInbound: boolean;
   
   features: {
+    crmAccess: boolean;          // full pastoral CRM: respondent profiles, tickets, journey, outcomes, team
     websiteChat: boolean;
     whatsapp: boolean;
     instagram: boolean;
@@ -114,6 +115,7 @@ export const PLAN_CONFIGS: Record<PlanTier, PlanConfig> = {
     maxWhatsAppInitiative: 0,
     unlimitedWAInbound: false,
     features: {
+      crmAccess: false,
       websiteChat: true,
       whatsapp: false,
       instagram: false,
@@ -153,6 +155,112 @@ export const PLAN_CONFIGS: Record<PlanTier, PlanConfig> = {
     ],
   },
   
+  rtschat_pro: {
+    name: "RTSChat Pro",
+    tier: "rtschat_pro",
+    price: 7,
+    description: "Keyword auto-reply + AI first response across your social channels. Chat only.",
+    color: "#0EA5E9",
+    maxUsers: 1,
+    maxRespondents: 300,
+    maxAIConversations: 300,
+    maxWhatsAppInitiative: 0,
+    unlimitedWAInbound: true,
+    features: {
+      crmAccess: false,
+      websiteChat: true,
+      whatsapp: false,
+      instagram: true,
+      facebook: true,
+      tiktok: false,
+      youtube: false,
+      omnichannel: true,
+      aiAutoReply: true,
+      aiCounseling24_7: false,
+      advancedAIModel: false,
+      aiHandoffToHuman: true,
+      escalationTriggers: true,
+      customProgressSteps: false,
+      customProgramSources: false,
+      reporting: true,
+      advancedReporting: false,
+      exportCSV: false,
+      dataRetention: true,
+      schedule: false,
+      teamManagement: false,
+      inviteLinks: false,
+      customBranding: false,
+      apiAccess: false,
+      webhookAccess: false,
+      prioritySupport: false,
+      dedicatedSupport: false,
+      sla: false,
+      onboarding: false,
+    },
+    channels: ["website", "instagram", "facebook"],
+    highlights: [
+      "1 user",
+      "300 active respondents/mo",
+      "Unlimited keyword auto-reply rules",
+      "AI first response + crisis escalation",
+      "Instagram & Facebook DM",
+      "Chat only — upgrade to RTS Premium for full CRM",
+    ],
+  },
+
+  rtschat_ministry: {
+    name: "RTSChat Ministry",
+    tier: "rtschat_ministry",
+    price: 12,
+    description: "More volume for growing ministries. Keyword auto-reply + AI. Chat only.",
+    color: "#0284C7",
+    maxUsers: 1,
+    maxRespondents: 1000,
+    maxAIConversations: 1000,
+    maxWhatsAppInitiative: 0,
+    unlimitedWAInbound: true,
+    features: {
+      crmAccess: false,
+      websiteChat: true,
+      whatsapp: false,
+      instagram: true,
+      facebook: true,
+      tiktok: false,
+      youtube: false,
+      omnichannel: true,
+      aiAutoReply: true,
+      aiCounseling24_7: false,
+      advancedAIModel: false,
+      aiHandoffToHuman: true,
+      escalationTriggers: true,
+      customProgressSteps: false,
+      customProgramSources: false,
+      reporting: true,
+      advancedReporting: false,
+      exportCSV: false,
+      dataRetention: true,
+      schedule: false,
+      teamManagement: false,
+      inviteLinks: false,
+      customBranding: false,
+      apiAccess: false,
+      webhookAccess: false,
+      prioritySupport: false,
+      dedicatedSupport: false,
+      sla: false,
+      onboarding: false,
+    },
+    channels: ["website", "instagram", "facebook"],
+    highlights: [
+      "1 user",
+      "1,000 active respondents/mo",
+      "Unlimited keyword auto-reply rules",
+      "AI first response + crisis escalation",
+      "Instagram & Facebook DM",
+      "Chat only — upgrade to RTS Premium for full CRM",
+    ],
+  },
+
   starter: {
     name: "Starter",
     tier: "starter",
@@ -165,6 +273,7 @@ export const PLAN_CONFIGS: Record<PlanTier, PlanConfig> = {
     maxWhatsAppInitiative: 500,
     unlimitedWAInbound: true,
     features: {
+      crmAccess: true,
       websiteChat: true,
       whatsapp: true,
       instagram: false,
@@ -223,6 +332,7 @@ export const PLAN_CONFIGS: Record<PlanTier, PlanConfig> = {
     maxWhatsAppInitiative: 1000,
     unlimitedWAInbound: true,
     features: {
+      crmAccess: true,
       websiteChat: true,
       whatsapp: true,
       instagram: true,
@@ -281,6 +391,7 @@ export const PLAN_CONFIGS: Record<PlanTier, PlanConfig> = {
     maxWhatsAppInitiative: 3000,
     unlimitedWAInbound: true,
     features: {
+      crmAccess: true,
       websiteChat: true,
       whatsapp: true,
       instagram: true,
@@ -342,7 +453,7 @@ export function isFeatureAvailable(tier: PlanTier, feature: FeatureKey): boolean
 }
 
 export function getMinimumPlanForFeature(feature: FeatureKey): PlanTier {
-  const tiers: PlanTier[] = ["free", "starter", "growth", "enterprise"];
+  const tiers: PlanTier[] = ["free", "rtschat_pro", "rtschat_ministry", "starter", "growth", "enterprise"];
   for (const tier of tiers) {
     if (PLAN_CONFIGS[tier].features[feature]) return tier;
   }
@@ -383,6 +494,7 @@ export function getUsagePercentage(
 }
 
 export const FEATURE_LABELS: Record<FeatureKey, string> = {
+  crmAccess:             "Pastoral CRM (RTS Premium)",
   websiteChat:           "Website Chat Widget",
   whatsapp:              "WhatsApp Business API",
   instagram:             "Instagram DM",

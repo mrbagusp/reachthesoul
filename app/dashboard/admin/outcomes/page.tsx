@@ -4,8 +4,9 @@ import { addOutcome, updateOutcome, deleteOutcome } from "@/lib/firestore-servic
 import { AdminConfigTable } from "@/components/admin/AdminConfigTable";
 import { useAuthStore } from "@/store/auth-store";
 import { useOrgStore } from "@/store/org-store";
+import { FeatureGate } from "@/components/feature-gate/FeatureGate";
 
-export default function OutcomesPage() {
+function OutcomesPageInner() {
   const { items, loading } = useOutcomes();
   const currentUser = useAuthStore((s) => s.currentUser);
   const orgId = useOrgStore((s) => s.activeOrg?.orgId ?? "");
@@ -44,5 +45,14 @@ export default function OutcomesPage() {
         await deleteOutcome(id);
       }}
     />
+  );
+}
+
+
+export default function OutcomesPage() {
+  return (
+    <FeatureGate feature="crmAccess">
+      <OutcomesPageInner />
+    </FeatureGate>
   );
 }

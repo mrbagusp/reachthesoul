@@ -9,6 +9,7 @@ import { Card } from "@/components/ui/card";
 import { useRespondents } from "@/hooks/use-firestore-respondents";
 import { useTickets }     from "@/hooks/use-firestore-tickets";
 import { cn } from "@/lib/utils";
+import { FeatureGate } from "@/components/feature-gate/FeatureGate";
 
 const PALETTE = [
   { bg: "bg-blue-50",    text: "text-blue-600"    },
@@ -41,7 +42,7 @@ function getPeriodRange(period: Period, from: string, to: string): [Date | null,
 // ── Pagination constants ────────────────────────────────────────────────────
 const RESPONDENTS_PER_PAGE = 25;
 
-export default function RespondentsPage() {
+function RespondentsPageInner() {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -484,5 +485,14 @@ export default function RespondentsPage() {
         </>
       )}
     </div>
+  );
+}
+
+
+export default function RespondentsPage() {
+  return (
+    <FeatureGate feature="crmAccess">
+      <RespondentsPageInner />
+    </FeatureGate>
   );
 }

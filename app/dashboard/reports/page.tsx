@@ -16,6 +16,7 @@ import {
   Table2, ChevronDown, ChevronUp,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { FeatureGate } from "@/components/feature-gate/FeatureGate";
 
 // ── Column definitions ──
 interface ColumnDef {
@@ -55,7 +56,7 @@ const STATUS_COLORS: Record<string, string> = { open: "#6366f1", in_progress: "#
 
 type Tab = "overview" | "custom" | "agents";
 
-export default function ReportsPage() {
+function ReportsPageInner() {
   const { tickets, loading: tLoading } = useTickets();
   const { respondents, loading: rLoading } = useRespondents();
   const { items: users } = useUsers();
@@ -637,5 +638,14 @@ export default function ReportsPage() {
         </Card>
       )}
     </div>
+  );
+}
+
+
+export default function ReportsPage() {
+  return (
+    <FeatureGate feature="crmAccess">
+      <ReportsPageInner />
+    </FeatureGate>
   );
 }

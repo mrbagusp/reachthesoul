@@ -12,6 +12,7 @@ import {
   Plus, Pencil, Trash2, ToggleLeft, ToggleRight,
   X, Check, Loader2, ChevronUp, ChevronDown, GripVertical,
 } from "lucide-react";
+import { FeatureGate } from "@/components/feature-gate/FeatureGate";
 
 const COLOR_OPTIONS = [
   { value: "slate",   label: "Gray",   classes: "bg-slate-100 text-slate-700 border-slate-300" },
@@ -29,7 +30,7 @@ function getColorClasses(color: string) {
   return COLOR_OPTIONS.find((c) => c.value === color)?.classes ?? "bg-gray-100 text-gray-700 border-gray-300";
 }
 
-export default function ProgressStepsPage() {
+function ProgressStepsPageInner() {
   const { items: steps, loading } = useProgressSteps();
   const currentUser = useAuthStore((s) => s.currentUser);
   const orgId = useOrgStore((s) => s.activeOrg?.orgId ?? "");
@@ -332,5 +333,14 @@ export default function ProgressStepsPage() {
         Respondents will progress through active steps in the order shown above.
       </p>
     </div>
+  );
+}
+
+
+export default function ProgressStepsPage() {
+  return (
+    <FeatureGate feature="crmAccess">
+      <ProgressStepsPageInner />
+    </FeatureGate>
   );
 }
