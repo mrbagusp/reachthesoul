@@ -124,6 +124,7 @@ const BODY = `
     <h2><span class="rts-en">From conversation to discipleship</span><span class="rts-id">Dari percakapan menjadi pemuridan</span></h2>
     <p class="lead"><span class="rts-en">RTS CRM supports documentation and the discipleship journey, so you know each person's history and can guide them to the right next step in their walk.</span><span class="rts-id">RTS CRM membantu dokumentasi dan perjalanan pemuridan, sehingga Anda tahu riwayat setiap responden dan dapat mengarahkan mereka ke langkah pemuridan yang tepat.</span></p>
     <p class="lead" style="font-weight:600;color:var(--navy)"><span class="rts-en">Don't let them be lost.</span><span class="rts-id">Jangan biarkan mereka terhilang.</span></p>
+    <p class="lead" style="font-weight:700;color:var(--navy)"><span class="rts-en">They are precious and loved by Jesus Christ. Surely you love them too.</span><span class="rts-id">Mereka berharga dan dikasihi Yesus Kristus. Kamu tentunya juga mengasihi mereka.</span></p>
     <div class="cta-row"><a href="/register" class="btn btn-primary" onclick="if(window.gtag)gtag('event','start_free_click',{location:'story_crm'})"><span class="rts-en">Start today, at no cost</span><span class="rts-id">Mulai sekarang, tanpa biaya</span></a></div>
   </div></div>
 </section>

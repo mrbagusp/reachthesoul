@@ -281,10 +281,13 @@ export const LANDING_STYLES = `
     .fade-up:nth-child(5) { transition-delay: 0.35s; }
     .fade-up:nth-child(6) { transition-delay: 0.4s; }
 
-    /* ── Bilingual: show only the active language ── */
+    /* ── Bilingual: show only the active language ──
+       Use display:contents so the span never changes layout — its child
+       flows exactly as if the wrapper weren't there. Default = English. */
+    .rts-en { display: contents; }
     .rts-id { display: none; }
     :root[data-rtslang="id"] .rts-en { display: none; }
-    :root[data-rtslang="id"] .rts-id { display: revert; }
+    :root[data-rtslang="id"] .rts-id { display: contents; }
     /* language toggle */
     .lang-toggle { display: inline-flex; border: 1px solid var(--gray-200); border-radius: 999px; overflow: hidden; margin-left: 8px; }
     .lang-toggle button { background: transparent; border: none; padding: 6px 12px; font-size: 13px; font-weight: 600; color: var(--gray-500); cursor: pointer; font-family: inherit; }

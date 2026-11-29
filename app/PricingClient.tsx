@@ -149,7 +149,7 @@ const BODY = `<!-- NAV -->
         <ul>
           <li><span class="rts-en">15 users</span><span class="rts-id">15 pengguna</span></li>
           <li><span class="rts-en">2,000 respondents</span><span class="rts-id">2.000 responden</span></li>
-          <li><span class="rts-en">Instagram, Facebook, TikTok DM</span><span class="rts-id">DM Instagram, Facebook, TikTok</span></li>
+          <li><span class="rts-en">Instagram &amp; Facebook DM <em style="color:var(--gray-400);font-style:normal;">· TikTok soon</em></span><span class="rts-id">DM Instagram &amp; Facebook <em style="color:var(--gray-400);font-style:normal;">· TikTok segera</em></span></li>
           <li><span class="rts-en">24/7 AI counselor (advanced)</span><span class="rts-id">Konselor AI 24/7 (canggih)</span></li>
           <li class="feat-escalation"><span class="rts-en">AI crisis detection &amp; WhatsApp escalation</span><span class="rts-id">Deteksi krisis AI &amp; eskalasi WhatsApp</span></li>
           <li><span class="rts-en">Advanced analytics &amp; priority support</span><span class="rts-id">Analitik lanjutan &amp; dukungan prioritas</span></li>
