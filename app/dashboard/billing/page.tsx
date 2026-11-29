@@ -15,7 +15,7 @@ import { WhatsAppFeesCard } from "@/components/billing/WhatsAppFeesCard";
 import { ServiceAgreementCard } from "@/components/billing/ServiceAgreementCard";
 import { WhatsAppBillingNotice } from "@/components/admin/WhatsAppBillingNotice";
 
-const tierOrder: PlanTier[] = ["free", "starter", "growth", "enterprise"];
+const tierOrder: PlanTier[] = ["free", "rtschat_pro", "rtschat_ministry", "starter", "growth", "enterprise"];
 
 export default function BillingPage() {
   const activeOrg = useOrgStore((s) => s.activeOrg);

@@ -13,6 +13,8 @@ const ADMIN_FONNTE_TOKEN = process.env.ADMIN_FONNTE_TOKEN ?? "";
 
 // Map Paddle price IDs → plan tiers
 const PRICE_TO_PLAN: Record<string, string> = {
+  [process.env.PADDLE_PRICE_RTSCHAT_PRO ?? ""]: "rtschat_pro",
+  [process.env.PADDLE_PRICE_RTSCHAT_MINISTRY ?? ""]: "rtschat_ministry",
   [process.env.PADDLE_PRICE_STARTER ?? ""]: "starter",
   [process.env.PADDLE_PRICE_GROWTH ?? ""]: "growth",
   [process.env.PADDLE_PRICE_ENTERPRISE ?? ""]: "enterprise",

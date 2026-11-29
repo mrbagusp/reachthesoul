@@ -13,6 +13,8 @@ const PADDLE_API_URL =
 
 // Map plan tiers → Paddle price IDs (set in .env)
 const PRICE_MAP: Record<string, string> = {
+  rtschat_pro: process.env.PADDLE_PRICE_RTSCHAT_PRO ?? "",
+  rtschat_ministry: process.env.PADDLE_PRICE_RTSCHAT_MINISTRY ?? "",
   starter: process.env.PADDLE_PRICE_STARTER ?? "",
   growth: process.env.PADDLE_PRICE_GROWTH ?? "",
   enterprise: process.env.PADDLE_PRICE_ENTERPRISE ?? "",

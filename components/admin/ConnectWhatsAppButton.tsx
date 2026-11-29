@@ -3,6 +3,8 @@ import { useState } from "react";
 import { MessageCircle, Lock, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useOrgStore } from "@/store/org-store";
+import { isFeatureAvailable } from "@/lib/plans";
+import type { PlanTier } from "@/types";
 
 // Cloud Function base (same region/project as fbConnect)
 const FN_BASE = "https://asia-southeast1-reachthesoul-prod.cloudfunctions.net";
@@ -15,10 +17,11 @@ const FN_BASE = "https://asia-southeast1-reachthesoul-prod.cloudfunctions.net";
 export function ConnectWhatsAppButton() {
   const activeOrg = useOrgStore((s) => s.activeOrg);
   const orgId = activeOrg?.orgId;
-  const plan = (activeOrg as any)?.plan ?? "free";
+  const plan = ((activeOrg as any)?.plan ?? "free") as PlanTier;
   const [loading, setLoading] = useState(false);
 
-  const isFree = plan === "free";
+  // Locked when the plan doesn't include WhatsApp (free tier). rtschat_pro+ & CRM are allowed.
+  const isFree = !isFeatureAvailable(plan, "whatsapp");
 
   const handleConnect = () => {
     if (!orgId || isFree) return;

@@ -7,6 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useOrgStore } from "@/store/org-store";
 import { cn } from "@/lib/utils";
+import { FeatureGate } from "@/components/feature-gate/FeatureGate";
 
 type TemplateRow = {
   name: string;
@@ -38,7 +39,7 @@ function StatusBadge({ status }: { status: string }) {
   return <span className="text-[10px] text-amber-600 flex items-center gap-0.5"><Clock size={9} />{s || "Pending"}</span>;
 }
 
-export default function WhatsappTemplatesPage() {
+function WhatsappTemplatesPageInner() {
   const orgId = useOrgStore((s) => s.activeOrg?.orgId);
 
   const [templates, setTemplates] = useState<TemplateRow[]>([]);
@@ -250,5 +251,13 @@ export default function WhatsappTemplatesPage() {
         </div>
       )}
     </div>
+  );
+}
+
+export default function WhatsappTemplatesPage() {
+  return (
+    <FeatureGate feature="whatsapp">
+      <WhatsappTemplatesPageInner />
+    </FeatureGate>
   );
 }

@@ -10,7 +10,7 @@
  * Style mirrors app/dashboard/admin/ai-settings/page.tsx so it feels native.
  */
 import { useEffect, useState } from "react";
-import { Zap, Plus, Trash2, Save, ChevronDown, ChevronRight } from "lucide-react";
+import { Zap, Plus, Trash2, Save, ChevronDown, ChevronRight, Info, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -35,9 +35,9 @@ interface Rule {
 
 // Rule cap per plan — keep in sync with auto-reply.ts AUTO_REPLY_RULE_CAP
 const CAP: Record<string, number> = {
-  free: 5, lite_free: 5,
+  free: 5,
+  rtschat_pro: Infinity, rtschat_ministry: Infinity,
   starter: Infinity, growth: Infinity, enterprise: Infinity,
-  lite_pro: Infinity, lite_ministry: Infinity, full: Infinity,
 };
 
 const MATCH_LABEL: Record<MatchMode, string> = {
@@ -46,15 +46,41 @@ const MATCH_LABEL: Record<MatchMode, string> = {
   starts_with: "Diawali kata",
 };
 
-function newRule(): Rule {
+function newRule(overrides: Partial<Rule> = {}): Rule {
   return {
-    id: `rule_${Date.now()}`,
+    id: `rule_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
     enabled: true,
     label: "",
     keywords: [],
     match: "contains",
     response: "",
+    ...overrides,
   };
+}
+
+// Ready-to-use example rules so users don't start from a blank page.
+// These are the "certain answers" that don't need AI — instant & free.
+function exampleRules(): Rule[] {
+  return [
+    newRule({
+      label: "Jadwal ibadah",
+      keywords: ["jadwal", "ibadah", "kebaktian", "jam berapa"],
+      match: "contains",
+      response: "Halo! 🙏 Jadwal ibadah kami:\nMinggu: 08.00 & 17.00 WIB\nRabu (doa): 19.00 WIB\n\nSampai jumpa di gereja!",
+    }),
+    newRule({
+      label: "Lokasi / alamat",
+      keywords: ["lokasi", "alamat", "dimana", "maps"],
+      match: "contains",
+      response: "Lokasi kami: [isi alamat gerejamu]\nGoogle Maps: [isi link maps]\n\nKami tunggu kedatanganmu 🙏",
+    }),
+    newRule({
+      label: "Minta didoakan",
+      keywords: ["doa", "didoakan", "pray"],
+      match: "contains",
+      response: "Terima kasih sudah menghubungi kami 🙏 Tim doa kami akan segera mendoakan dan menghubungimu. Kamu tidak sendirian.",
+    }),
+  ];
 }
 
 export default function AutoReplyPage() {
@@ -125,6 +151,12 @@ export default function AutoReplyPage() {
       )
     );
 
+  const addExamples = () => {
+    const toAdd = exampleRules();
+    setRules((prev) => [...prev, ...toAdd]);
+    setExpanded(toAdd[0]?.id ?? null);
+  };
+
   const handleSave = async () => {
     setSaving(true);
     setError(null);
@@ -157,17 +189,34 @@ export default function AutoReplyPage() {
       <div className="flex items-start justify-between gap-4">
         <div>
           <h1 className="text-xl font-semibold flex items-center gap-2">
-            <Zap size={20} className="text-primary" /> Auto-Reply Keyword
+            <Zap size={20} className="text-primary" /> Balasan Kata Kunci
           </h1>
           <p className="text-sm text-muted-foreground mt-1">
-            Balas pesan masuk secara otomatis saat mengandung kata kunci — tanpa AI,
-            instan. Kalau orang membalas lagi, AI mengambil alih.
+            Jawaban instan untuk pertanyaan yang pasti — tanpa AI.
           </p>
         </div>
         <Button onClick={handleSave} disabled={saving}>
           <Save size={16} className="mr-1.5" />
           {saving ? "Menyimpan..." : saved ? "Tersimpan ✓" : "Simpan"}
         </Button>
+      </div>
+
+      {/* Explainer: how this relates to AI */}
+      <div className="flex gap-3 rounded-lg border border-sky-200 bg-sky-50 p-3.5 text-sm">
+        <Info size={18} className="shrink-0 text-sky-600 mt-0.5" />
+        <div className="text-sky-900/80 space-y-1.5">
+          <p>
+            <strong>AI sudah membalas semua DM otomatis</strong> — siang-malam, jam 2 pagi
+            sekalipun, lengkap dengan eskalasi ke tim pendeta bila perlu. Kamu tidak
+            perlu mengatur apa pun di sini untuk itu.
+          </p>
+          <p>
+            Halaman ini <strong>opsional</strong>: pakai hanya untuk pertanyaan yang
+            jawabannya <em>selalu sama</em> (jadwal ibadah, lokasi, link daftar). Kata
+            kunci dibalas instan dengan template tetap, menghemat AI. Kalau tidak ada
+            kata kunci yang cocok, AI yang menjawab seperti biasa.
+          </p>
+        </div>
       </div>
 
       {/* Plan cap notice */}
@@ -180,6 +229,20 @@ export default function AutoReplyPage() {
       {error && (
         <div className="text-sm text-destructive bg-destructive/10 rounded-md p-3">
           {error}
+        </div>
+      )}
+
+      {/* Empty state — offer ready-made examples */}
+      {rules.length === 0 && (
+        <div className="rounded-lg border border-dashed border-muted-foreground/30 p-6 text-center space-y-3">
+          <p className="text-sm text-muted-foreground">
+            Belum ada rule. Tidak apa-apa — AI tetap membalas semua DM.
+            <br />
+            Mau mulai cepat? Pakai contoh siap-pakai (jadwal ibadah, lokasi, minta doa).
+          </p>
+          <Button variant="outline" size="sm" onClick={addExamples}>
+            <Sparkles size={14} className="mr-1.5" /> Pakai 3 contoh rule
+          </Button>
         </div>
       )}
 

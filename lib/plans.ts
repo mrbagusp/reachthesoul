@@ -169,7 +169,7 @@ export const PLAN_CONFIGS: Record<PlanTier, PlanConfig> = {
     features: {
       crmAccess: false,
       websiteChat: true,
-      whatsapp: false,
+      whatsapp: true,  // RTSChat paid tiers can connect WhatsApp (church pays Meta)
       instagram: true,
       facebook: true,
       tiktok: false,
@@ -222,7 +222,7 @@ export const PLAN_CONFIGS: Record<PlanTier, PlanConfig> = {
     features: {
       crmAccess: false,
       websiteChat: true,
-      whatsapp: false,
+      whatsapp: true,  // RTSChat paid tiers can connect WhatsApp (church pays Meta)
       instagram: true,
       facebook: true,
       tiktok: false,

@@ -26,6 +26,9 @@ function db() {
 // ── Plan limits (keep in sync with lib/plans.ts maxAIConversations) ──────────
 export const AI_PLAN: Record<string, { sessions: number; advanced: boolean }> = {
   free: { sessions: 0, advanced: false },
+  // RTSChat tiers — AI DM reply is the core draw of RTSChat, so these get built-in AI
+  rtschat_pro: { sessions: 300, advanced: false },
+  rtschat_ministry: { sessions: 1000, advanced: false },
   starter: { sessions: 300, advanced: false },
   growth: { sessions: 1500, advanced: true },
   enterprise: { sessions: 5000, advanced: true },
