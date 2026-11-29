@@ -273,8 +273,11 @@ export const LANDING_STYLES = `
     .dash-lb-x { position: absolute; top: 20px; right: 26px; color: rgba(255,255,255,0.8); font-size: 30px; line-height: 1; cursor: pointer; background: none; border: none; }
 
     /* ── ANIMATIONS ── */
-    .fade-up { opacity: 0; transform: translateY(30px); transition: all 0.6s ease-out; }
-    .fade-up.visible { opacity: 1; transform: translateY(0); }
+    /* Default: fully visible (so content shows even if JS/observer fails).
+       Animation only kicks in when JS marks <html class="rts-anim">. */
+    .fade-up { opacity: 1; transform: none; transition: all 0.6s ease-out; }
+    html.rts-anim .fade-up { opacity: 0; transform: translateY(30px); }
+    html.rts-anim .fade-up.visible { opacity: 1; transform: translateY(0); }
     .fade-up:nth-child(2) { transition-delay: 0.1s; }
     .fade-up:nth-child(3) { transition-delay: 0.2s; }
     .fade-up:nth-child(4) { transition-delay: 0.3s; }

@@ -27,6 +27,7 @@ export default function PricingClient({ initialLang = "en" }: { initialLang?: "e
     const observer = new IntersectionObserver((entries) => {
       entries.forEach(ent => { if (ent.isIntersecting) ent.target.classList.add("visible"); });
     }, { threshold: 0.1 });
+    document.documentElement.classList.add("rts-anim");
     document.querySelectorAll(".fade-up").forEach(el => observer.observe(el));
     return () => { document.removeEventListener("click", onLangClick); observer.disconnect(); };
   }, []);

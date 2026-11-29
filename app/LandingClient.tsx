@@ -29,6 +29,8 @@ export default function LandingPage({ initialLang = "en" }: { initialLang?: "en"
     const observer = new IntersectionObserver((entries) => {
       entries.forEach(e => { if (e.isIntersecting) e.target.classList.add("visible"); });
     }, { threshold: 0.1 });
+    // Enable scroll animations only now that JS runs (content is visible by default otherwise)
+    document.documentElement.classList.add("rts-anim");
     document.querySelectorAll(".fade-up").forEach(el => observer.observe(el));
 
     // Language toggle buttons (inside the dangerouslySetInnerHTML markup)
