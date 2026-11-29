@@ -44,6 +44,7 @@ const navItems: NavItem[] = [
   {
     label: "RTS Chat", href: "/dashboard/admin/auto-reply", icon: MessageSquare, roles: ["supervisor", "admin"],
     children: [
+      { label: "Analytics", href: "/dashboard/analytics", icon: BarChart2 },
       { label: "Auto-Reply", href: "/dashboard/admin/auto-reply", icon: Zap },
       { label: "Social Accounts", href: "/dashboard/admin/social-accounts", icon: Share2 },
       { label: "Chat Widget", href: "/dashboard/admin/widget", icon: MessageSquare },

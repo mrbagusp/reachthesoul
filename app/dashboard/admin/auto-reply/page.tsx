@@ -41,9 +41,9 @@ const CAP: Record<string, number> = {
 };
 
 const MATCH_LABEL: Record<MatchMode, string> = {
-  contains: "Mengandung kata",
-  exact: "Sama persis",
-  starts_with: "Diawali kata",
+  contains: "Contains word",
+  exact: "Exact match",
+  starts_with: "Starts with",
 };
 
 function newRule(overrides: Partial<Rule> = {}): Rule {
@@ -63,22 +63,22 @@ function newRule(overrides: Partial<Rule> = {}): Rule {
 function exampleRules(): Rule[] {
   return [
     newRule({
-      label: "Jadwal ibadah",
-      keywords: ["jadwal", "ibadah", "kebaktian", "jam berapa"],
+      label: "Service schedule",
+      keywords: ["schedule", "service", "service time", "what time"],
       match: "contains",
-      response: "Halo! 🙏 Jadwal ibadah kami:\nMinggu: 08.00 & 17.00 WIB\nRabu (doa): 19.00 WIB\n\nSampai jumpa di gereja!",
+      response: "Hello! 🙏 Our service times:\nSunday: 8:00 AM & 5:00 PM\nWednesday (prayer): 7:00 PM\n\nSee you at church!",
     }),
     newRule({
-      label: "Lokasi / alamat",
-      keywords: ["lokasi", "alamat", "dimana", "maps"],
+      label: "Location / address",
+      keywords: ["location", "address", "where", "maps"],
       match: "contains",
-      response: "Lokasi kami: [isi alamat gerejamu]\nGoogle Maps: [isi link maps]\n\nKami tunggu kedatanganmu 🙏",
+      response: "Our location: [your church address]\nGoogle Maps: [your maps link]\n\nWe look forward to welcoming you 🙏",
     }),
     newRule({
-      label: "Minta didoakan",
-      keywords: ["doa", "didoakan", "pray"],
+      label: "Prayer request",
+      keywords: ["pray", "prayer", "pray for me"],
       match: "contains",
-      response: "Terima kasih sudah menghubungi kami 🙏 Tim doa kami akan segera mendoakan dan menghubungimu. Kamu tidak sendirian.",
+      response: "Thank you for reaching out 🙏 Our prayer team will pray for you and follow up soon. You are not alone.",
     }),
   ];
 }
@@ -177,7 +177,7 @@ export default function AutoReplyPage() {
       <div className="flex items-center justify-center py-20">
         <div className="flex flex-col items-center gap-3">
           <div className="w-6 h-6 border-2 border-primary/20 border-t-primary rounded-full animate-spin" />
-          <p className="text-xs text-muted-foreground">Memuat auto-reply...</p>
+          <p className="text-xs text-muted-foreground">Loading auto-reply...</p>
         </div>
       </div>
     );
@@ -189,15 +189,15 @@ export default function AutoReplyPage() {
       <div className="flex items-start justify-between gap-4">
         <div>
           <h1 className="text-xl font-semibold flex items-center gap-2">
-            <Zap size={20} className="text-primary" /> Balasan Kata Kunci
+            <Zap size={20} className="text-primary" /> Keyword Replies
           </h1>
           <p className="text-sm text-muted-foreground mt-1">
-            Jawaban instan untuk pertanyaan yang pasti — tanpa AI.
+            Instant answers for predictable questions — no AI needed.
           </p>
         </div>
         <Button onClick={handleSave} disabled={saving}>
           <Save size={16} className="mr-1.5" />
-          {saving ? "Menyimpan..." : saved ? "Tersimpan ✓" : "Simpan"}
+          {saving ? "Saving..." : saved ? "Saved ✓" : "Save"}
         </Button>
       </div>
 
@@ -206,15 +206,15 @@ export default function AutoReplyPage() {
         <Info size={18} className="shrink-0 text-sky-600 mt-0.5" />
         <div className="text-sky-900/80 space-y-1.5">
           <p>
-            <strong>AI sudah membalas semua DM otomatis</strong> — siang-malam, jam 2 pagi
-            sekalipun, lengkap dengan eskalasi ke tim pendeta bila perlu. Kamu tidak
-            perlu mengatur apa pun di sini untuk itu.
+            <strong>AI already replies to every DM automatically</strong> — day and night,
+            even at 2 AM, with escalation to your pastoral team when needed. You don&apos;t
+            need to set up anything here for that.
           </p>
           <p>
-            Halaman ini <strong>opsional</strong>: pakai hanya untuk pertanyaan yang
-            jawabannya <em>selalu sama</em> (jadwal ibadah, lokasi, link daftar). Kata
-            kunci dibalas instan dengan template tetap, menghemat AI. Kalau tidak ada
-            kata kunci yang cocok, AI yang menjawab seperti biasa.
+            This page is <strong>optional</strong>: use it only for questions whose answer
+            is <em>always the same</em> (service times, location, sign-up link). Keywords get
+            an instant fixed reply, saving AI usage. If no keyword matches, the AI answers
+            as usual.
           </p>
         </div>
       </div>
@@ -222,8 +222,8 @@ export default function AutoReplyPage() {
       {/* Plan cap notice */}
       <div className="text-xs text-muted-foreground">
         {cap === Infinity
-          ? `${enabledCount} rule aktif · tak terbatas pada paket ini`
-          : `${enabledCount} / ${cap} rule aktif pada paket ${plan}`}
+          ? `${enabledCount} active rules · unlimited on this plan`
+          : `${enabledCount} / ${cap} active rules on the ${plan} plan`}
       </div>
 
       {error && (
@@ -236,12 +236,12 @@ export default function AutoReplyPage() {
       {rules.length === 0 && (
         <div className="rounded-lg border border-dashed border-muted-foreground/30 p-6 text-center space-y-3">
           <p className="text-sm text-muted-foreground">
-            Belum ada rule. Tidak apa-apa — AI tetap membalas semua DM.
+            No rules yet. That&apos;s fine — AI still replies to every DM.
             <br />
-            Mau mulai cepat? Pakai contoh siap-pakai (jadwal ibadah, lokasi, minta doa).
+            Want a quick start? Use ready-made examples (service times, location, prayer).
           </p>
           <Button variant="outline" size="sm" onClick={addExamples}>
-            <Sparkles size={14} className="mr-1.5" /> Pakai 3 contoh rule
+            <Sparkles size={14} className="mr-1.5" /> Use 3 example rules
           </Button>
         </div>
       )}
@@ -276,33 +276,33 @@ export default function AutoReplyPage() {
                 <CardContent className="space-y-4 pt-0">
                   {/* Label */}
                   <div>
-                    <label className="text-xs font-medium">Nama rule</label>
+                    <label className="text-xs font-medium">Rule name</label>
                     <Input
                       value={rule.label}
-                      placeholder="mis. Permintaan doa"
+                      placeholder="e.g. Prayer request"
                       onChange={(e) => patchRule(rule.id, { label: e.target.value })}
                     />
                   </div>
 
                   {/* Match mode */}
                   <div>
-                    <label className="text-xs font-medium">Cara cocok</label>
+                    <label className="text-xs font-medium">Match type</label>
                     <Select
                       value={rule.match}
                       onValueChange={(v) => patchRule(rule.id, { match: v as MatchMode })}
                     >
                       <SelectTrigger><SelectValue /></SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="contains">Mengandung kata (disarankan)</SelectItem>
-                        <SelectItem value="exact">Sama persis</SelectItem>
-                        <SelectItem value="starts_with">Diawali kata</SelectItem>
+                        <SelectItem value="contains">Contains word (recommended)</SelectItem>
+                        <SelectItem value="exact">Exact match</SelectItem>
+                        <SelectItem value="starts_with">Starts with</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
 
                   {/* Keywords */}
                   <div>
-                    <label className="text-xs font-medium">Kata kunci</label>
+                    <label className="text-xs font-medium">Keywords</label>
                     <div className="flex flex-wrap gap-1.5 mb-2">
                       {rule.keywords.map((kw) => (
                         <span
@@ -319,13 +319,13 @@ export default function AutoReplyPage() {
                         </span>
                       ))}
                       {rule.keywords.length === 0 && (
-                        <span className="text-xs text-muted-foreground">Belum ada kata kunci</span>
+                        <span className="text-xs text-muted-foreground">No keywords yet</span>
                       )}
                     </div>
                     <div className="flex gap-2">
                       <Input
                         value={newKw[rule.id] ?? ""}
-                        placeholder="mis. doa, pray"
+                        placeholder="e.g. pray, prayer"
                         onChange={(e) => setNewKw((m) => ({ ...m, [rule.id]: e.target.value }))}
                         onKeyDown={(e) => {
                           if (e.key === "Enter") { e.preventDefault(); addKeyword(rule.id); }
@@ -339,11 +339,11 @@ export default function AutoReplyPage() {
 
                   {/* Response template */}
                   <div>
-                    <label className="text-xs font-medium">Balasan otomatis</label>
+                    <label className="text-xs font-medium">Auto-reply message</label>
                     <Textarea
                       value={rule.response}
                       rows={3}
-                      placeholder="Terima kasih sudah menghubungi kami. Tim doa kami akan segera menghubungi Anda 🙏"
+                      placeholder="Thank you for reaching out. Our prayer team will contact you soon 🙏"
                       onChange={(e) => patchRule(rule.id, { response: e.target.value })}
                     />
                   </div>
@@ -356,7 +356,7 @@ export default function AutoReplyPage() {
                       className="text-destructive"
                       onClick={() => removeRule(rule.id)}
                     >
-                      <Trash2 size={14} className="mr-1" /> Hapus rule
+                      <Trash2 size={14} className="mr-1" /> Delete rule
                     </Button>
                   </div>
                 </CardContent>
@@ -372,10 +372,10 @@ export default function AutoReplyPage() {
         className="w-full"
         onClick={addRule}
         disabled={atCap}
-        title={atCap ? "Batas rule paket tercapai — upgrade untuk menambah" : ""}
+        title={atCap ? "Plan rule limit reached — upgrade to add more" : ""}
       >
         <Plus size={16} className="mr-1.5" />
-        {atCap ? `Batas ${cap} rule tercapai — upgrade untuk menambah` : "Tambah rule"}
+        {atCap ? `${cap}-rule limit reached — upgrade to add more` : "Add rule"}
       </Button>
     </div>
   );

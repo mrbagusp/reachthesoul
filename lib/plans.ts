@@ -262,7 +262,7 @@ export const PLAN_CONFIGS: Record<PlanTier, PlanConfig> = {
   },
 
   starter: {
-    name: "Starter",
+    name: "RTS CRM Starter",
     tier: "starter",
     price: 49,
     description: "WhatsApp + AI prayer support. The sweet spot for most churches & ministries.",
@@ -320,7 +320,7 @@ export const PLAN_CONFIGS: Record<PlanTier, PlanConfig> = {
   },
   
   growth: {
-    name: "Growth",
+    name: "RTS CRM Growth",
     tier: "growth",
     price: 149,
     description: "Full omnichannel + 24/7 AI counselor. For growing prayer & counseling ministries.",
@@ -380,7 +380,7 @@ export const PLAN_CONFIGS: Record<PlanTier, PlanConfig> = {
   },
   
   enterprise: {
-    name: "Enterprise",
+    name: "RTS CRM Enterprise",
     tier: "enterprise",
     price: 499,
     description: "For denominations & large counseling centers. Full power, near-unlimited.",

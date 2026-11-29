@@ -28,11 +28,11 @@ function AddWhatsAppInner() {
       {/* Header */}
       <div>
         <h1 className="text-xl font-semibold flex items-center gap-2">
-          <MessageCircle size={20} className="text-emerald-600" /> Tambah WhatsApp
+          <MessageCircle size={20} className="text-emerald-600" /> Add WhatsApp
         </h1>
         <p className="text-sm text-muted-foreground mt-1">
-          Hubungkan nomor WhatsApp Business gereja agar AI & tim bisa membalas pesan
-          WhatsApp langsung dari RTS.
+          Connect your church&apos;s WhatsApp Business number so AI &amp; your team can reply
+          to WhatsApp messages directly from RTS.
         </p>
       </div>
 
@@ -46,18 +46,18 @@ function AddWhatsAppInner() {
             <Wallet size={18} className="shrink-0 text-amber-600 mt-0.5" />
             <div className="text-sm text-amber-900/80 space-y-1.5">
               <p className="font-semibold text-amber-900">
-                Biaya WhatsApp dibayar langsung ke Meta, bukan ke ReachTheSoul.
+                WhatsApp fees are paid directly to Meta, not to ReachTheSoul.
               </p>
               <p>
-                WhatsApp Business API menagih per pesan sesuai tarif Meta. Pesan yang
-                masuk dari user (mereka menghubungi duluan) dan balasan dalam 24 jam
-                biasanya <strong>gratis</strong>. Biaya muncul saat gereja mengirim
-                pesan template (notifikasi) di luar jendela 24 jam.
+                The WhatsApp Business API charges per message at Meta&apos;s rates. Messages
+                that come in from users (they message first) and replies within 24 hours are
+                usually <strong>free</strong>. Fees apply when your church sends template
+                messages (notifications) outside the 24-hour window.
               </p>
               <p>
-                Saat menghubungkan, kamu akan diarahkan ke Meta untuk memasukkan nomor
-                dan mengatur metode pembayaran. RTS hanya menyediakan koneksi dan
-                estimasi biaya yang transparan di bawah ini.
+                When you connect, you&apos;ll be taken to Meta to enter your number and set up
+                a payment method. RTS only provides the connection and a transparent cost
+                estimate below.
               </p>
             </div>
           </div>
@@ -70,9 +70,9 @@ function AddWhatsAppInner() {
           <div className="flex gap-3">
             <ShieldCheck size={18} className="shrink-0 text-emerald-600 mt-0.5" />
             <div className="text-sm">
-              <p className="font-medium">Hubungkan WhatsApp Business</p>
+              <p className="font-medium">Connect WhatsApp Business</p>
               <p className="text-muted-foreground text-xs mt-0.5">
-                Lewat Meta Embedded Signup — aman, resmi, beberapa klik saja.
+                Via Meta Embedded Signup — secure, official, just a few clicks.
               </p>
             </div>
           </div>
@@ -86,16 +86,16 @@ function AddWhatsAppInner() {
           <div className="flex gap-3">
             <HeadphonesIcon size={18} className="shrink-0 text-sky-600 mt-0.5" />
             <div className="text-sm">
-              <p className="font-medium">Mau kami bantu setup? (berbayar)</p>
+              <p className="font-medium">Want us to help you set up? (paid)</p>
               <p className="text-muted-foreground text-xs mt-0.5">
-                Tim kami memandu langkah demi langkah. Kartu kredit tetap kamu masukkan
-                sendiri di Meta — kami tidak pernah menyimpan data pembayaranmu.
+                Our team guides you step by step. You still enter your credit card yourself
+                at Meta — we never store your payment details.
               </p>
             </div>
           </div>
           <div className="flex gap-2 shrink-0">
             <a
-              href={`https://wa.me/${SETUP_HELP_WA}?text=${encodeURIComponent("Halo, saya mau dibantu setup WhatsApp di ReachTheSoul")}`}
+              href={`https://wa.me/${SETUP_HELP_WA}?text=${encodeURIComponent("Hi, I would like help setting up WhatsApp in ReachTheSoul")}`}
               target="_blank"
               rel="noopener noreferrer"
             >
@@ -103,7 +103,7 @@ function AddWhatsAppInner() {
                 <MessageCircle size={14} /> WhatsApp
               </Button>
             </a>
-            <a href={`mailto:${SETUP_HELP_EMAIL}?subject=${encodeURIComponent("Bantuan setup WhatsApp RTS")}`}>
+            <a href={`mailto:${SETUP_HELP_EMAIL}?subject=${encodeURIComponent("WhatsApp setup help - RTS")}`}>
               <Button size="sm" variant="outline">Email</Button>
             </a>
           </div>
@@ -117,8 +117,7 @@ function AddWhatsAppInner() {
       <div className="flex gap-2 text-xs text-muted-foreground">
         <Info size={14} className="shrink-0 mt-0.5" />
         <p>
-          Untuk pengguna Indonesia, sistem top-up saldo sedang disiapkan sebagai
-          alternatif pembayaran kartu kredit.
+          For Indonesian users, a prepaid top-up option is being prepared as an alternative to credit-card payment.
         </p>
       </div>
     </div>
