@@ -1,9 +1,7 @@
 import { headers } from "next/headers";
-import LandingClient from "./LandingClient";
+import { redirect } from "next/navigation";
 
-// Server component: detect country via Vercel's geo header and choose the
-// initial language (Indonesia → id, otherwise → en). The client still has a
-// manual EN/ID toggle, and remembers the viewer's choice.
+// Root → redirect to /en or /id based on Vercel's geo header (Indonesia → id).
 export default async function Page() {
   let country = "";
   try {
@@ -12,6 +10,5 @@ export default async function Page() {
   } catch {
     country = "";
   }
-  const initialLang: "en" | "id" = country === "ID" ? "id" : "en";
-  return <LandingClient initialLang={initialLang} />;
+  redirect(country === "ID" ? "/id" : "/en");
 }

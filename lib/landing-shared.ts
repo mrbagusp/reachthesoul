@@ -273,28 +273,28 @@ export const LANDING_STYLES = `
     .dash-lb-x { position: absolute; top: 20px; right: 26px; color: rgba(255,255,255,0.8); font-size: 30px; line-height: 1; cursor: pointer; background: none; border: none; }
 
     /* ── ANIMATIONS ── */
-    /* Default: fully visible (so content shows even if JS/observer fails).
-       Animation only kicks in when JS marks <html class="rts-anim">. */
-    .fade-up { opacity: 1; transform: none; transition: all 0.6s ease-out; }
-    html.rts-anim .fade-up { opacity: 0; transform: translateY(30px); }
-    html.rts-anim .fade-up.visible { opacity: 1; transform: translateY(0); }
-    .fade-up:nth-child(2) { transition-delay: 0.1s; }
-    .fade-up:nth-child(3) { transition-delay: 0.2s; }
-    .fade-up:nth-child(4) { transition-delay: 0.3s; }
-    .fade-up:nth-child(5) { transition-delay: 0.35s; }
-    .fade-up:nth-child(6) { transition-delay: 0.4s; }
+    /* Pure-CSS entrance animation on load — never depends on JS, so content
+       can never get stuck hidden. Respects reduced-motion. */
+    .fade-up { opacity: 1; transform: none; }
+    @media (prefers-reduced-motion: no-preference) {
+      .fade-up { animation: rtsFadeUp 0.6s ease-out both; }
+    }
+    @keyframes rtsFadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
 
     /* ── Bilingual: show only the active language ──
        Use display:contents so the span never changes layout — its child
        flows exactly as if the wrapper weren't there. Default = English. */
-    .rts-en { display: contents; }
-    .rts-id { display: none; }
-    :root[data-rtslang="id"] .rts-en { display: none; }
-    :root[data-rtslang="id"] .rts-id { display: contents; }
+    /* Language controlled by a server-rendered [data-rtslang] wrapper — no JS. */
+    [data-rtslang] .rts-id { display: none; }
+    [data-rtslang] .rts-en { display: contents; }
+    [data-rtslang="id"] .rts-en { display: none; }
+    [data-rtslang="id"] .rts-id { display: contents; }
     /* language toggle */
     .lang-toggle { display: inline-flex; border: 1px solid var(--gray-200); border-radius: 999px; overflow: hidden; margin-left: 8px; }
-    .lang-toggle button { background: transparent; border: none; padding: 6px 12px; font-size: 13px; font-weight: 600; color: var(--gray-500); cursor: pointer; font-family: inherit; }
-    .lang-toggle button.on { background: var(--navy); color: #fff; }
+    .lang-toggle a { background: transparent; padding: 6px 12px; font-size: 13px; font-weight: 600; color: var(--gray-500); text-decoration: none; }
+    .lang-toggle a:hover { color: var(--navy); }
+    [data-rtslang="en"] .lang-en-link { background: var(--navy); color: #fff; }
+    [data-rtslang="id"] .lang-id-link { background: var(--navy); color: #fff; }
     /* story sections */
     .story { padding: 90px 0; background: var(--white); }
     .story + .story { border-top: 1px solid var(--gray-100); }

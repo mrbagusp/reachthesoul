@@ -1,57 +1,23 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { LANDING_STYLES } from "@/lib/landing-shared";
 
-export default function LandingPage({ initialLang = "en" }: { initialLang?: "en" | "id" }) {
-  const [lang, setLang] = useState<"en" | "id">(initialLang);
-
-  // Apply language to the document root so CSS shows the right [data-lang] spans.
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem("rts_lang");
-      if (saved === "en" || saved === "id") setLang(saved);
-    } catch {}
-  }, []);
-
-  useEffect(() => {
-    document.documentElement.setAttribute("data-rtslang", lang);
-    try { localStorage.setItem("rts_lang", lang); } catch {}
-    document.querySelectorAll<HTMLElement>(".lang-en-btn").forEach((b) => b.classList.toggle("on", lang === "en"));
-    document.querySelectorAll<HTMLElement>(".lang-id-btn").forEach((b) => b.classList.toggle("on", lang === "id"));
-  }, [lang]);
-
+export default function LandingPage({ lang = "en" }: { lang?: "en" | "id" }) {
+  // Only non-essential enhancement: nav shadow on scroll. Content is fully
+  // visible without any JS; language is fixed by the server-rendered wrapper.
   useEffect(() => {
     const nav = document.getElementById("nav");
-    const handleScroll = () => {
-      if (nav) nav.classList.toggle("scrolled", window.scrollY > 50);
-    };
+    const handleScroll = () => { if (nav) nav.classList.toggle("scrolled", window.scrollY > 50); };
     window.addEventListener("scroll", handleScroll);
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add("visible"); });
-    }, { threshold: 0.1 });
-    // Enable scroll animations only now that JS runs (content is visible by default otherwise)
-    document.documentElement.classList.add("rts-anim");
-    document.querySelectorAll(".fade-up").forEach(el => observer.observe(el));
-
-    // Language toggle buttons (inside the dangerouslySetInnerHTML markup)
-    const onLangClick = (e: Event) => {
-      const t = (e.target as HTMLElement).closest("[data-setlang]");
-      if (t) setLang(t.getAttribute("data-setlang") as "en" | "id");
-    };
-    document.addEventListener("click", onLangClick);
-    return () => {
-      window.removeEventListener("scroll", handleScroll);
-      observer.disconnect();
-      document.removeEventListener("click", onLangClick);
-    };
+    return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
   return (
-    <>
+    <div data-rtslang={lang}>
       <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
       <style dangerouslySetInnerHTML={{__html: LANDING_STYLES}} />
       <div dangerouslySetInnerHTML={{__html: BODY}} />
-    </>
+    </div>
   );
 }
 
@@ -75,8 +41,8 @@ const BODY = `
     </div>
     <div class="nav-cta">
       <span class="lang-toggle">
-        <button data-setlang="en" class="lang-en-btn">EN</button>
-        <button data-setlang="id" class="lang-id-btn">ID</button>
+        <a href="/en" class="lang-en-link">EN</a>
+        <a href="/id" class="lang-id-link">ID</a>
       </span>
       <a href="/login" class="btn btn-outline"><span class="rts-en">Sign In</span><span class="rts-id">Masuk</span></a>
       <a href="/register" class="btn btn-primary" onclick="if(window.gtag)gtag('event','start_free_click',{location:'hero'})"><span class="rts-en">Start Free</span><span class="rts-id">Mulai Gratis</span></a>

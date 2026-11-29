@@ -1,64 +1,40 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { LANDING_STYLES } from "@/lib/landing-shared";
 
-export default function PricingClient({ initialLang = "en" }: { initialLang?: "en" | "id" }) {
-  const [lang, setLang] = useState<"en" | "id">(initialLang);
-
-  useEffect(() => {
-    try { const s = localStorage.getItem("rts_lang"); if (s === "en" || s === "id") setLang(s); } catch {}
-  }, []);
-
-  useEffect(() => {
-    document.documentElement.setAttribute("data-rtslang", lang);
-    try { localStorage.setItem("rts_lang", lang); } catch {}
-    document.querySelectorAll<HTMLElement>(".lang-en-btn").forEach((b) => b.classList.toggle("on", lang === "en"));
-    document.querySelectorAll<HTMLElement>(".lang-id-btn").forEach((b) => b.classList.toggle("on", lang === "id"));
-  }, [lang]);
-
+export default function PricingClient({ lang = "en" }: { lang?: "en" | "id" }) {
   useEffect(() => {
     const nav = document.getElementById("nav");
     if (nav) nav.classList.add("scrolled");
-    const onLangClick = (e: Event) => {
-      const t = (e.target as HTMLElement).closest("[data-setlang]");
-      if (t) setLang(t.getAttribute("data-setlang") as "en" | "id");
-    };
-    document.addEventListener("click", onLangClick);
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(ent => { if (ent.isIntersecting) ent.target.classList.add("visible"); });
-    }, { threshold: 0.1 });
-    document.documentElement.classList.add("rts-anim");
-    document.querySelectorAll(".fade-up").forEach(el => observer.observe(el));
-    return () => { document.removeEventListener("click", onLangClick); observer.disconnect(); };
   }, []);
 
   return (
-    <>
+    <div data-rtslang={lang}>
       <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
       <style dangerouslySetInnerHTML={{__html: LANDING_STYLES}} />
       <div dangerouslySetInnerHTML={{__html: BODY}} />
-    </>
+    </div>
   );
 }
 
 const BODY = `<!-- NAV -->
 <nav id="nav">
   <div class="container nav-inner">
-    <a href="#" class="nav-logo">
+    <a href="/" class="nav-logo">
       <div class="nav-logo-icon"><span>RTS</span></div>
       <span class="nav-logo-text">ReachTheSoul</span>
     </a>
     <div class="nav-links">
-      <a href="#rts-chat"><span class="rts-en">RTS Chat</span><span class="rts-id">RTS Chat</span></a>
-      <a href="#rts-crm"><span class="rts-en">RTS CRM</span><span class="rts-id">RTS CRM</span></a>
+      <a href="/#rts-chat"><span class="rts-en">RTS Chat</span><span class="rts-id">RTS Chat</span></a>
+      <a href="/#rts-crm"><span class="rts-en">RTS CRM</span><span class="rts-id">RTS CRM</span></a>
       <a href="/pricing"><span class="rts-en">Pricing</span><span class="rts-id">Harga</span></a>
       <a href="/blog"><span class="rts-en">Resources</span><span class="rts-id">Sumber</span></a>
-      <a href="#contact"><span class="rts-en">Contact</span><span class="rts-id">Kontak</span></a>
+      <a href="/#contact"><span class="rts-en">Contact</span><span class="rts-id">Kontak</span></a>
     </div>
     <div class="nav-cta">
       <span class="lang-toggle">
-        <button data-setlang="en" class="lang-en-btn">EN</button>
-        <button data-setlang="id" class="lang-id-btn">ID</button>
+        <a href="/en/pricing" class="lang-en-link">EN</a>
+        <a href="/id/pricing" class="lang-id-link">ID</a>
       </span>
       <a href="/login" class="btn btn-outline"><span class="rts-en">Sign In</span><span class="rts-id">Masuk</span></a>
       <a href="/register" class="btn btn-primary" onclick="if(window.gtag)gtag('event','start_free_click',{location:'hero'})"><span class="rts-en">Start Free</span><span class="rts-id">Mulai Gratis</span></a>

@@ -1,14 +1,8 @@
-import type { Metadata } from "next";
 import { headers } from "next/headers";
-import PricingClient from "../PricingClient";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = {
-  title: "Pricing — RTS Chat & RTS CRM | ReachTheSoul",
-  description: "Simple, transparent pricing. Start free with RTS Chat, upgrade to RTS CRM for full pastoral care. No contracts, cancel anytime.",
-  alternates: { canonical: "https://reachthesoul.org/pricing" },
-};
-
-export default async function PricingPage() {
+// /pricing → redirect to /en/pricing or /id/pricing based on IP (keeps old links working).
+export default async function PricingRedirect() {
   let country = "";
   try {
     const h = await headers();
@@ -16,6 +10,5 @@ export default async function PricingPage() {
   } catch {
     country = "";
   }
-  const initialLang: "en" | "id" = country === "ID" ? "id" : "en";
-  return <PricingClient initialLang={initialLang} />;
+  redirect(country === "ID" ? "/id/pricing" : "/en/pricing");
 }
